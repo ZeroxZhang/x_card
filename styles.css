@@ -597,7 +597,7 @@ h2 {
 
 .post-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 0.6fr 0.4fr;
+  grid-template-columns: 1fr 1fr 1fr 1fr 0.5fr 0.4fr;
   align-items: center;
   min-height: 43px;
   border-top: 1px solid var(--card-line);
@@ -615,11 +615,7 @@ h2 {
 .post-action svg {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.65;
+  fill: currentColor;
 }
 
 .action-bookmark,
