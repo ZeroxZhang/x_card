@@ -1,0 +1,33 @@
+{
+  "data": [
+    {
+      "id": "page-index",
+      "title": "卡片生成器",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1753344000000,
+      "canvasData": {
+        "x": 0,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/index.html",
+        "interactions": []
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "desktop",
+    "projectName": "X 风格卡片生成器",
+    "designLibrary": {
+      "name": "x-ui",
+      "id": "IZVT288X8LAFZ8",
+      "version": null,
+      "scope": "workspace",
+      "path": "/Users/bytedance/Library/Application Support/TRAE SOLO CN/ModularData/ai-agent/work-mode-projects/6a630558c31314ea25b53c10/.design_library/x-ui",
+      "versionSource": null
+    }
+  }
+}

@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X 风格卡片生成器</title>
+    <style id="theme-vars">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* @group-priority: primary, info, success, danger, warning */
+
+  /* primary */
+  --x-blue-50: #EBF5FF;
+  --x-blue-100: #D6EBFF;
+  --x-blue-200: #ADD6FF;
+  --x-blue-300: #85C2FF;
+  --x-blue-400: #5CADFF;
+  --x-blue-500: #1D9BF0;
+  --x-blue-600: #1A8CD8;
+  --x-blue-700: #1679BB;
+  --x-blue-800: #115A8C;
+  --x-blue-900: #0B3D5E;
+
+  /* success */
+  --x-green-50: #E7F8EE;
+  --x-green-100: #CFF1DC;
+  --x-green-200: #9FE3BA;
+  --x-green-300: #6FD597;
+  --x-green-400: #3FC775;
+  --x-green-500: #00BA7C;
+  --x-green-600: #00A26B;
+  --x-green-700: #008055;
+  --x-green-800: #005E3F;
+  --x-green-900: #003D29;
+
+  /* warning */
+  --x-amber-50: #FFF8E1;
+  --x-amber-100: #FFEFB3;
+  --x-amber-200: #FFE480;
+  --x-amber-300: #FFD94D;
+  --x-amber-400: #FFCD1A;
+  --x-amber-500: #FFAD1F;
+  --x-amber-600: #E08D00;
+  --x-amber-700: #B37100;
+  --x-amber-800: #805200;
+  --x-amber-900: #4D3100;
+
+  /* danger */
+  --x-red-50: #FDEBEE;
+  --x-red-100: #FBD7DD;
+  --x-red-200: #F7AFBA;
+  --x-red-300: #F38798;
+  --x-red-400: #EF5F75;
+  --x-red-500: #F4212E;
+  --x-red-600: #D11A26;
+  --x-red-700: #A6141E;
+  --x-red-800: #7A0F16;
+  --x-red-900: #4F0A0E;
+
+  /* info */
+  --x-sky-50: #E8F6FC;
+  --x-sky-100: #D1EDF9;
+  --x-sky-200: #A3DBF3;
+  --x-sky-300: #75C9ED;
+  --x-sky-400: #47B7E7;
+  --x-sky-500: #1D9BF0;
+  --x-sky-600: #1780C7;
+  --x-sky-700: #11649B;
+  --x-sky-800: #0C4870;
+  --x-sky-900: #062D47;
+
+  /* text */
+  --x-neutral-50: #F7F9F9;
+  --x-neutral-100: #EFF1F1;
+  --x-neutral-200: #DEE1E2;
+  --x-neutral-300: #CFD3D4;
+  --x-neutral-400: #AAB2B4;
+  --x-neutral-500: #828A8D;
+  --x-neutral-600: #536471;
+  --x-neutral-700: #3F4E59;
+  --x-neutral-800: #2C3640;
+  --x-neutral-900: #0F1419;
+
+  /* surface */
+  --x-surface-50: #FFFFFF;
+  --x-surface-100: #F7F9F9;
+  --x-surface-200: #F0F3F4;
+  --x-surface-300: #E6E9EA;
+  --x-surface-400: #D5D9DB;
+  --x-surface-500: #B8BFC3;
+  --x-surface-600: #8B949A;
+  --x-surface-700: #5C666E;
+  --x-surface-800: #343B42;
+  --x-surface-900: #000000;
+
+  /* border */
+  --x-border-50: #F7F9F9;
+  --x-border-100: #EFF1F1;
+  --x-border-200: #DEE1E2;
+  --x-border-300: #CFD3D4;
+  --x-border-400: #B8C0C4;
+  --x-border-500: #828A8D;
+  --x-border-600: #536471;
+  --x-border-700: #3F4E59;
+  --x-border-800: #2C3640;
+  --x-border-900: #0F1419;
+
+  --bg: var(--x-neutral-50);
+  --fg: var(--x-neutral-900);
+  --accent: var(--x-blue-500);
+  --accent-hover: var(--x-blue-600);
+  --muted: var(--x-neutral-500);
+  --rule: var(--x-border-200);
+  --link: var(--x-blue-500);
+
+  --surface: var(--x-surface-50);
+  --surface-dim: var(--x-surface-100);
+  --surface-bright: #FFFFFF;
+  --surface-container-lowest: #FFFFFF;
+  --surface-container-low: var(--x-surface-100);
+  --surface-container: var(--x-surface-200);
+  --surface-container-high: var(--x-surface-300);
+  --surface-container-highest: var(--x-surface-400);
+
+  --error: var(--x-red-500);
+  --error-container: var(--x-red-50);
+  --on-error: #FFFFFF;
+  --on-error-container: var(--x-red-900);
+
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Inter', monospace;
+
+  --font-size-display: 52px;
+  --font-size-h1: 36px;
+  --font-size-h2: 28px;
+  --font-size-h3: 22px;
+  --font-size-h4: 18px;
+  --font-size-body: 15px;
+  --font-size-lead: 17px;
+  --font-size-caption: 13px;
+  --font-size-mono: 13px;
+
+  --font-weight-display: 800;
+  --font-weight-h1: 700;
+  --font-weight-h2: 700;
+  --font-weight-h3: 700;
+  --font-weight-h4: 600;
+  --font-weight-body: 400;
+  --font-weight-lead: 400;
+  --font-weight-caption: 400;
+  --font-weight-mono: 400;
+
+  --line-height-display: 1.05;
+  --line-height-h1: 1.15;
+  --line-height-h2: 1.2;
+  --line-height-h3: 1.25;
+  --line-height-h4: 1.3;
+  --line-height-body: 1.5;
+  --line-height-lead: 1.5;
+  --line-height-caption: 1.4;
+  --line-height-mono: 1.5;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --size-icon-sm: 16px;
+  --size-icon-md: 18.75px;
+  --size-icon-lg: 24px;
+  --size-avatar-sm: 32px;
+  --size-avatar-md: 40px;
+  --size-avatar-lg: 48px;
+  --size-input-height: 44px;
+  --size-button-sm: 32px;
+  --size-button-md: 40px;
+  --size-button-lg: 52px;
+  --max-width-content: 600px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+  --radius-full: 50%;
+
+  --shadow-1: 0 1px 2px rgba(15,20,25,.08);
+  --shadow-2: 0 2px 8px rgba(15,20,25,.08);
+  --shadow-3: 0 4px 16px rgba(15,20,25,.10);
+  --shadow-4: 0 8px 24px rgba(15,20,25,.12);
+  --shadow-5: 0 16px 40px rgba(15,20,25,.16);
+
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-card: var(--surface);
+  --color-text: var(--fg);
+  --color-muted: var(--muted);
+  --color-on-surface: var(--fg);
+  --color-on-surface-variant: var(--muted);
+  --color-muted-foreground: var(--muted);
+  --color-primary: var(--accent);
+  --color-primary-hover: var(--accent-hover);
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: var(--x-blue-50);
+  --color-on-primary-container: var(--x-blue-900);
+  --color-secondary: var(--x-neutral-200);
+  --color-secondary-container: var(--x-neutral-100);
+  --color-on-secondary-container: var(--x-neutral-800);
+  --color-error: var(--error);
+  --color-error-container: var(--error-container);
+  --color-on-error: var(--on-error);
+  --color-on-error-container: var(--on-error-container);
+  --color-success: var(--x-green-500);
+  --color-warning: var(--x-amber-500);
+  --color-info: var(--x-sky-500);
+  --color-link: var(--link);
+  --color-border: var(--rule);
+  --color-outline: var(--rule);
+  --color-outline-variant: var(--x-neutral-100);
+  --radius-xs: var(--radius-sm);
+  --type-body: var(--font-size-body);
+  --font-family-base: var(--font-body);
+}
+
+.dark {
+  --x-blue-50: #0A2A42;
+  --x-blue-100: #0E3E61;
+  --x-blue-200: #125281;
+  --x-blue-300: #1666A0;
+  --x-blue-400: #1A80C4;
+  --x-blue-500: #1D9BF0;
+  --x-blue-600: #4AADF3;
+  --x-blue-700: #71BFF6;
+  --x-blue-800: #98D1F9;
+  --x-blue-900: #C9E6FC;
+
+  --x-green-50: #003D29;
+  --x-green-100: #005E3F;
+  --x-green-200: #008055;
+  --x-green-300: #00A26B;
+  --x-green-400: #00BA7C;
+  --x-green-500: #00BA7C;
+  --x-green-600: #3FC775;
+  --x-green-700: #6FD597;
+  --x-green-800: #9FE3BA;
+  --x-green-900: #CFF1DC;
+
+  --x-amber-50: #4D3100;
+  --x-amber-100: #805200;
+  --x-amber-200: #B37100;
+  --x-amber-300: #E08D00;
+  --x-amber-400: #FFAD1F;
+  --x-amber-500: #FFAD1F;
+  --x-amber-600: #FFCD1A;
+  --x-amber-700: #FFD94D;
+  --x-amber-800: #FFE480;
+  --x-amber-900: #FFEFB3;
+
+  --x-red-50: #4F0A0E;
+  --x-red-100: #7A0F16;
+  --x-red-200: #A6141E;
+  --x-red-300: #D11A26;
+  --x-red-400: #F4212E;
+  --x-red-500: #F4212E;
+  --x-red-600: #EF5F75;
+  --x-red-700: #F38798;
+  --x-red-800: #F7AFBA;
+  --x-red-900: #FBD7DD;
+
+  --x-sky-50: #062D47;
+  --x-sky-100: #0C4870;
+  --x-sky-200: #11649B;
+  --x-sky-300: #1780C7;
+  --x-sky-400: #1D9BF0;
+  --x-sky-500: #1D9BF0;
+  --x-sky-600: #47B7E7;
+  --x-sky-700: #75C9ED;
+  --x-sky-800: #A3DBF3;
+  --x-sky-900: #D1EDF9;
+
+  --x-neutral-50: #0F1419;
+  --x-neutral-100: #16181C;
+  --x-neutral-200: #1D1F23;
+  --x-neutral-300: #2C3036;
+  --x-neutral-400: #3E4148;
+  --x-neutral-500: #525760;
+  --x-neutral-600: #71767D;
+  --x-neutral-700: #8B9299;
+  --x-neutral-800: #C5CBD1;
+  --x-neutral-900: #E7E9EA;
+
+  --x-surface-50: #000000;
+  --x-surface-100: #16181C;
+  --x-surface-200: #1D1F23;
+  --x-surface-300: #202327;
+  --x-surface-400: #2C3036;
+  --x-surface-500: #3E4148;
+  --x-surface-600: #525760;
+  --x-surface-700: #71767D;
+  --x-surface-800: #C5CBD1;
+  --x-surface-900: #E7E9EA;
+
+  --x-border-50: #0F1419;
+  --x-border-100: #16181C;
+  --x-border-200: #1D1F23;
+  --x-border-300: #2F3336;
+  --x-border-400: #3E4148;
+  --x-border-500: #525760;
+  --x-border-600: #71767D;
+  --x-border-700: #8B9299;
+  --x-border-800: #C5CBD1;
+  --x-border-900: #E7E9EA;
+
+  --bg: #000000;
+  --fg: #E7E9EA;
+  --accent: var(--x-blue-500);
+  --accent-hover: var(--x-blue-600);
+  --muted: #71767D;
+  --rule: #2F3336;
+  --link: var(--x-blue-500);
+
+  --surface: #000000;
+  --surface-dim: #16181C;
+  --surface-bright: #1D1F23;
+  --surface-container-lowest: #000000;
+  --surface-container-low: #16181C;
+  --surface-container: #1D1F23;
+  --surface-container-high: #202327;
+  --surface-container-highest: #2C3036;
+
+  --error: var(--x-red-500);
+  --error-container: var(--x-red-900);
+  --on-error: #FFFFFF;
+  --on-error-container: var(--x-red-100);
+
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-card: #16181C;
+  --color-text: var(--fg);
+  --color-muted: var(--muted);
+  --color-on-surface: var(--fg);
+  --color-on-surface-variant: var(--muted);
+  --color-muted-foreground: var(--muted);
+  --color-primary: var(--accent);
+  --color-primary-hover: var(--accent-hover);
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: var(--x-blue-900);
+  --color-on-primary-container: var(--x-blue-100);
+  --color-secondary: var(--x-neutral-300);
+  --color-secondary-container: var(--x-neutral-200);
+  --color-on-secondary-container: var(--x-neutral-800);
+  --color-error: var(--error);
+  --color-error-container: var(--error-container);
+  --color-on-error: var(--on-error);
+  --color-on-error-container: var(--on-error-container);
+  --color-success: var(--x-green-500);
+  --color-warning: var(--x-amber-500);
+  --color-info: var(--x-sky-500);
+  --color-link: var(--link);
+  --color-border: var(--rule);
+  --color-outline: var(--rule);
+  --color-outline-variant: var(--x-neutral-800);
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,.6);
+  --shadow-2: 0 2px 8px rgba(0,0,0,.5);
+  --shadow-3: 0 4px 16px rgba(0,0,0,.55);
+  --shadow-4: 0 8px 24px rgba(0,0,0,.6);
+  --shadow-5: 0 16px 40px rgba(0,0,0,.7);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <style type="text/tailwindcss">
+  @theme {
+    --color-primary: var(--color-primary);
+    --color-background: var(--color-background);
+    --color-foreground: var(--color-foreground);
+    --color-card: var(--color-card);
+    --color-border: var(--color-border);
+    --color-muted: var(--color-muted);
+    --color-muted-foreground: var(--color-muted-foreground);
+    --color-accent: var(--color-primary);
+    --color-success: var(--color-success);
+    --color-warning: var(--color-warning);
+    --color-error: var(--color-error);
+    --color-info: var(--color-info);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --radius-pill: 9999px;
+    --radius-full: 50%;
+  }
+  @layer base {
+    html, body { background: var(--color-background); color: var(--color-text); font-family: var(--font-body); }
+    * { box-sizing: border-box; }
+    td, th { word-break: break-word; }
+    th { white-space: nowrap; }
+    input, textarea, button { font-family: inherit; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      .app-input {
+        width: 100%;
+        background: transparent;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        color: var(--color-text);
+        font-size: 15px;
+        outline: none;
+        transition: border-color 150ms, box-shadow 150ms;
+      }
+      .app-input:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 2px rgba(29,155,240,0.2);
+      }
+      .app-textarea {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+      .app-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--color-text);
+        margin-bottom: 6px;
+      }
+      .app-label:not(:first-child) { margin-top: 16px; }
+      .app-number-input {
+        text-align: center;
+        padding: 10px 8px;
+      }
+      .app-number-input::-webkit-outer-spin-button,
+      .app-number-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+      .app-number-input { -moz-appearance: textfield; }
+      .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+      .switch input { opacity: 0; width: 0; height: 0; }
+      .switch .slider { position: absolute; cursor: pointer; inset: 0; background-color: var(--color-border); border-radius: 24px; transition: .2s; }
+      .switch .slider::before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: #fff; border-radius: 50%; transition: .2s; }
+      .switch input:checked + .slider { background-color: var(--color-primary); }
+      .switch input:checked + .slider::before { transform: translateX(20px); }
+      .upload-zone {
+        width: 80px; height: 80px; border-radius: 50%;
+        border: 2px dashed var(--color-border);
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; overflow: hidden;
+        transition: border-color .2s, background .2s;
+        background: var(--color-surface-container-low);
+      }
+      .upload-zone:hover { border-color: var(--color-primary); background: rgba(29,155,240,0.08); }
+      .upload-zone img { width: 100%; height: 100%; object-fit: cover; }
+      .btn-primary {
+        width: 100%; height: 52px;
+        background: var(--color-primary); color: #fff;
+        border: none; border-radius: var(--radius-pill);
+        font-weight: 700; font-size: 15px; cursor: pointer;
+        transition: filter 150ms;
+      }
+      .btn-primary:hover { filter: brightness(1.1); }
+      .btn-reset {
+        background: transparent; border: none; color: var(--color-primary);
+        font-size: 14px; cursor: pointer; padding: 8px 0; margin-bottom: 12px;
+      }
+      .btn-reset:hover { text-decoration: underline; }
+      .btn-icon {
+        background: transparent; border: 1px solid var(--color-border);
+        border-radius: var(--radius-pill);
+        width: 40px; height: 40px;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; color: var(--color-text);
+        transition: background .15s;
+      }
+      .btn-icon:hover { background: var(--color-surface-container-low); }
+      /* Post Card */
+      .post-card {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        padding: 0;
+      }
+      .post-body { display: grid; grid-template-columns: 48px 1fr; padding: 16px; gap: 0; }
+      .post-avatar {
+        width: 40px; height: 40px; border-radius: 50%;
+        overflow: hidden; background: var(--color-surface-container-high);
+        flex-shrink: 0;
+      }
+      .post-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .post-avatar .avatar-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--color-muted); }
+      .post-content-area { padding-left: 12px; min-width: 0; }
+      .post-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2px; }
+      .post-author { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; line-height: 1.2; min-width: 0; }
+      .post-name { font-weight: 700; font-size: 15px; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+      .verified-badge { width: 18.75px; height: 18.75px; flex-shrink: 0; display: inline-block; vertical-align: text-bottom; margin-left: 2px; position: relative; top: 1px; }
+      .verified-badge.hidden { display: none; }
+      .post-handle { color: var(--color-muted); font-size: 15px; font-weight: 400; }
+      .post-dot { color: var(--color-muted); margin: 0 2px; }
+      .post-time { color: var(--color-muted); font-size: 15px; }
+      .post-more {
+        background: transparent; border: none; color: var(--color-muted);
+        cursor: pointer; padding: 6px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0; margin-top: -4px; margin-right: -4px;
+        transition: color .15s, background .15s;
+      }
+      .post-more:hover { color: var(--color-primary); background: rgba(29,155,240,0.1); }
+      .post-text {
+        font-size: 15px; line-height: 1.5; color: var(--color-text);
+        white-space: pre-wrap; word-break: break-word; margin-top: 4px; margin-bottom: 12px;
+      }
+      .post-text .hashtag, .post-text .mention { color: var(--color-primary); text-decoration: none; }
+      .post-actions { display: flex; justify-content: space-between; max-width: 425px; margin-top: 4px; }
+      .action-btn {
+        display: inline-flex; align-items: center; gap: 2px;
+        background: transparent; border: none; color: var(--color-muted);
+        cursor: pointer; padding: 0 4px; min-width: 34.75px; min-height: 34.75px;
+        font-size: 13px; transition: color .15s;
+      }
+      .action-btn .count { font-size: 13px; color: inherit; padding-left: 4px; line-height: 1; }
+      .action-btn svg { width: 18.75px; height: 18.75px; flex-shrink: 0; }
+      .action-btn.reply .icon-wrap, .action-btn.repost .icon-wrap, .action-btn.like .icon-wrap, .action-btn.bookmark .icon-wrap, .action-btn.share .icon-wrap {
+        width: 34.75px; height: 34.75px; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: background-color .15s;
+        flex-shrink: 0;
+      }
+      .action-btn.reply:hover { color: var(--color-primary); }
+      .action-btn.reply:hover .icon-wrap { background: rgba(29,155,240,0.1); }
+      .action-btn.repost:hover { color: #00BA7C; }
+      .action-btn.repost:hover .icon-wrap { background: rgba(0,186,124,0.1); }
+      .action-btn.like:hover { color: #F91880; }
+      .action-btn.like:hover .icon-wrap { background: rgba(249,24,128,0.1); }
+      .action-btn.bookmark:hover { color: var(--color-primary); }
+      .action-btn.bookmark:hover .icon-wrap { background: rgba(29,155,240,0.1); }
+      .action-btn.share:hover { color: var(--color-primary); }
+      .action-btn.share:hover .icon-wrap { background: rgba(29,155,240,0.1); }
+      /* Toast */
+      .toast {
+        position: fixed; bottom: 32px; left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: var(--color-primary); color: #fff;
+        padding: 12px 24px; border-radius: var(--radius-pill);
+        font-weight: 600; font-size: 14px; opacity: 0;
+        transition: all .3s cubic-bezier(0.2,0,0,1);
+        z-index: 9999; pointer-events: none;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      /* Card preview container */
+      #card-preview {
+        background: var(--color-card);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        max-width: 600px;
+        width: 100%;
+      }
+      .exporting #card-preview {
+        border: none;
+        border-radius: 0;
+      }
+      @media (max-width: 900px) {
+        .app-grid { grid-template-columns: 1fr !important; }
+      }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="border-b border-[var(--color-border)] px-6 py-3 flex items-center justify-between" style="background: var(--color-background); position: sticky; top: 0; z-index: 100;">
+      <div class="flex items-center gap-3">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="width:30px;height:30px" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <h1 style="font-size:20px;font-weight:800;letter-spacing:-0.02em;margin:0;">卡片生成器</h1>
+      </div>
+      <button id="theme-toggle" class="btn-icon" title="切换主题">
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </header>
+
+    <!-- Main -->
+    <main class="max-w-[1280px] mx-auto px-6 py-6 app-grid" style="display:grid;grid-template-columns:380px 1fr;gap:40px;">
+      <!-- Control Panel -->
+      <aside style="flex-shrink:0;">
+        <div style="border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:24px; background:var(--color-card);">
+          <h2 style="font-size:18px;font-weight:700;margin:0 0 8px;">自定义卡片</h2>
+          <p style="font-size:13px;color:var(--color-muted);margin:0 0 4px;">编辑以下内容，右侧实时预览</p>
+
+          <!-- Avatar -->
+          <div class="app-label" style="margin-top:20px;">头像</div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <label class="upload-zone" for="avatar-input" id="avatar-zone" title="点击上传头像">
+              <svg class="avatar-placeholder-icon" viewBox="0 0 24 24" fill="currentColor" width="36" height="36" style="opacity:0.4"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </label>
+            <input type="file" id="avatar-input" accept="image/*" style="display:none;">
+            <div style="font-size:13px;color:var(--color-muted);">点击上传<br>支持 JPG / PNG</div>
+          </div>
+
+          <!-- Name -->
+          <label class="app-label" for="input-name">昵称</label>
+          <input type="text" class="app-input" id="input-name" value="Elon Musk" placeholder="显示名称">
+
+          <!-- Handle -->
+          <label class="app-label" for="input-handle">@用户名</label>
+          <input type="text" class="app-input" id="input-handle" value="@elonmusk" placeholder="@handle">
+
+          <!-- Verified -->
+          <div class="app-label" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>蓝V认证</span>
+            <label class="switch">
+              <input type="checkbox" id="input-verified" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Text -->
+          <label class="app-label" for="input-text">正文内容</label>
+          <textarea class="app-input app-textarea" id="input-text" placeholder="说点什么...">This is a sample post from X Card Generator. You can edit this text, change the avatar, name, and export as an image. #XUI #Design</textarea>
+
+          <!-- Time -->
+          <label class="app-label" for="input-time">时间</label>
+          <input type="text" class="app-input" id="input-time" value="2h" placeholder="如 2h、3月15日">
+
+          <!-- Engagement numbers -->
+          <div class="app-label">互动数据</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+            <div>
+              <div style="font-size:12px;color:var(--color-muted);margin-bottom:4px;text-align:center;">回复</div>
+              <input type="number" class="app-input app-number-input" id="input-replies" value="1243" min="0">
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--color-muted);margin-bottom:4px;text-align:center;">转发</div>
+              <input type="number" class="app-input app-number-input" id="input-reposts" value="892" min="0">
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--color-muted);margin-bottom:4px;text-align:center;">点赞</div>
+              <input type="number" class="app-input app-number-input" id="input-likes" value="12400" min="0">
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--color-muted);margin-bottom:4px;text-align:center;">收藏</div>
+              <input type="number" class="app-input app-number-input" id="input-bookmarks" value="356" min="0">
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div style="margin-top:24px;">
+            <button class="btn-reset" id="btn-reset" type="button">重置为默认值</button>
+            <button class="btn-primary" id="btn-export" type="button">
+              <span style="display:inline-flex;align-items:center;gap:8px;justify-content:center;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                导出为 PNG
+              </span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Preview -->
+      <section>
+        <div style="font-size:13px;color:var(--color-muted);margin-bottom:16px;font-weight:600;">实时预览</div>
+        <div style="display:flex;justify-content:center;">
+          <div id="card-preview">
+            <div class="post-card">
+              <div class="post-body">
+                <div class="post-avatar" id="pv-avatar">
+                  <div class="avatar-placeholder">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24" style="opacity:0.5"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                  </div>
+                </div>
+                <div class="post-content-area">
+                  <div class="post-header">
+                    <div class="post-author">
+                      <span class="post-name" id="pv-name">Elon Musk</span>
+                      <svg class="verified-badge" id="pv-verified" viewBox="0 0 22 22" aria-label="已认证账号"><path d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816z" fill="#1D9BF0"/><polyline points="7.2,11.2 10,14 15.2,8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <span class="post-handle" id="pv-handle">@elonmusk</span>
+                      <span class="post-dot">·</span>
+                      <span class="post-time" id="pv-time">2h</span>
+                    </div>
+                    <button class="post-more" aria-label="更多">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="18" height="18"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                    </button>
+                  </div>
+                  <div class="post-text" id="pv-text">This is a sample post from X Card Generator. You can edit this text, change the avatar, name, and export as an image. <a class="hashtag">#XUI</a> <a class="hashtag">#Design</a></div>
+                  <div class="post-actions">
+                    <button class="action-btn reply" type="button" title="回复" aria-label="回复">
+                      <span class="icon-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z"/></svg>
+                      </span>
+                      <span class="count" id="pv-replies">1,243</span>
+                    </button>
+                    <button class="action-btn repost" type="button" title="转发" aria-label="转发">
+                      <span class="icon-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg>
+                      </span>
+                      <span class="count" id="pv-reposts">892</span>
+                    </button>
+                    <button class="action-btn like" type="button" title="点赞" aria-label="点赞">
+                      <span class="icon-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"/></svg>
+                      </span>
+                      <span class="count" id="pv-likes">12.4K</span>
+                    </button>
+                    <button class="action-btn bookmark" type="button" title="收藏" aria-label="收藏">
+                      <span class="icon-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5zM6.5 4c-.276 0-.5.22-.5.5v14.56l6-4.29 6 4.29V4.5c0-.28-.224-.5-.5-.5h-11z"/></svg>
+                      </span>
+                      <span class="count" id="pv-bookmarks">356</span>
+                    </button>
+                    <button class="action-btn share" type="button" title="分享" aria-label="分享">
+                      <span class="icon-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.59l5.7 5.7-1.41 1.42L13 6.41V16h-2V6.41l-3.3 3.3-1.41-1.42L12 2.59zM21 15l-.02 3.51c0 1.38-1.12 2.49-2.5 2.49H5.5C4.11 21 3 19.88 3 18.5V15h2v3.5c0 .28.22.5.5.5h12.98c.28 0 .5-.22.5-.5L19 15h2z"/></svg>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast">图片已导出</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+      (function() {
+        const $ = (id) => document.getElementById(id);
+        const htmlEl = document.documentElement;
+
+        // Elements
+        const nameInput = $('input-name');
+        const handleInput = $('input-handle');
+        const verifiedInput = $('input-verified');
+        const textInput = $('input-text');
+        const timeInput = $('input-time');
+        const repliesInput = $('input-replies');
+        const repostsInput = $('input-reposts');
+        const likesInput = $('input-likes');
+        const bookmarksInput = $('input-bookmarks');
+        const avatarInput = $('avatar-input');
+        const avatarZone = $('avatar-zone');
+        const btnExport = $('btn-export');
+        const btnReset = $('btn-reset');
+        const btnTheme = $('theme-toggle');
+        const iconMoon = $('theme-icon-moon');
+        const iconSun = $('theme-icon-sun');
+        const toast = $('toast');
+
+        // Preview elements
+        const pvName = $('pv-name');
+        const pvHandle = $('pv-handle');
+        const pvVerified = $('pv-verified');
+        const pvText = $('pv-text');
+        const pvTime = $('pv-time');
+        const pvReplies = $('pv-replies');
+        const pvReposts = $('pv-reposts');
+        const pvLikes = $('pv-likes');
+        const pvBookmarks = $('pv-bookmarks');
+        const pvAvatar = $('pv-avatar');
+        const cardPreview = $('card-preview');
+
+        const DEFAULTS = {
+          name: 'Elon Musk',
+          handle: '@elonmusk',
+          verified: true,
+          text: 'This is a sample post from X Card Generator. You can edit this text, change the avatar, name, and export as an image. #XUI #Design',
+          time: '2h',
+          replies: 1243,
+          reposts: 892,
+          likes: 12400,
+          bookmarks: 356,
+          avatar: null
+        };
+
+        let avatarDataUrl = null;
+
+        function escapeHtml(s) {
+          return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        function formatCount(n) {
+          n = Number(n) || 0;
+          if (n >= 1000000) return (n/1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+          if (n >= 1000) return (n/1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K';
+          return n.toLocaleString();
+        }
+
+        function autoLink(text) {
+          const escaped = escapeHtml(text);
+          return escaped
+            .replace(/#(\w+)/g, '<a class="hashtag">#$1</a>')
+            .replace(/@(\w+)/g, '<a class="mention">@$1</a>')
+            .replace(/\n/g, '<br>');
+        }
+
+        function updatePreview() {
+          pvName.textContent = nameInput.value || 'Name';
+          const handle = handleInput.value.trim();
+          pvHandle.textContent = handle.startsWith('@') ? handle : (handle ? '@' + handle : '@handle');
+          pvVerified.style.display = verifiedInput.checked ? 'inline-block' : 'none';
+          pvText.innerHTML = autoLink(textInput.value || '');
+          pvTime.textContent = timeInput.value || '';
+          pvReplies.textContent = formatCount(repliesInput.value);
+          pvReposts.textContent = formatCount(repostsInput.value);
+          pvLikes.textContent = formatCount(likesInput.value);
+          pvBookmarks.textContent = formatCount(bookmarksInput.value);
+        }
+
+        function setAvatar(dataUrl) {
+          avatarDataUrl = dataUrl;
+          pvAvatar.innerHTML = '<img src="' + dataUrl + '" alt="avatar" style="width:100%;height:100%;object-fit:cover;display:block;">';
+          // Also update upload zone
+          avatarZone.innerHTML = '<img src="' + dataUrl + '" alt="avatar" style="width:100%;height:100%;object-fit:cover;">';
+        }
+
+        function resetAvatar() {
+          avatarDataUrl = null;
+          pvAvatar.innerHTML = '<div class="avatar-placeholder"><svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24" style="opacity:0.5"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>';
+          avatarZone.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" width="36" height="36" style="opacity:0.4"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+        }
+
+        // Bind input events
+        [nameInput, handleInput, verifiedInput, textInput, timeInput,
+         repliesInput, repostsInput, likesInput, bookmarksInput].forEach(function(el) {
+          el.addEventListener('input', updatePreview);
+          el.addEventListener('change', updatePreview);
+        });
+
+        avatarInput.addEventListener('change', function(e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            setAvatar(ev.target.result);
+          };
+          reader.readAsDataURL(file);
+        });
+
+        // Theme toggle
+        function updateThemeIcon() {
+          const isDark = htmlEl.classList.contains('dark');
+          iconMoon.style.display = isDark ? 'block' : 'none';
+          iconSun.style.display = isDark ? 'none' : 'block';
+        }
+        updateThemeIcon();
+        btnTheme.addEventListener('click', function() {
+          htmlEl.classList.toggle('dark');
+          updateThemeIcon();
+        });
+
+        // Reset
+        btnReset.addEventListener('click', function() {
+          nameInput.value = DEFAULTS.name;
+          handleInput.value = DEFAULTS.handle;
+          verifiedInput.checked = DEFAULTS.verified;
+          textInput.value = DEFAULTS.text;
+          timeInput.value = DEFAULTS.time;
+          repliesInput.value = DEFAULTS.replies;
+          repostsInput.value = DEFAULTS.reposts;
+          likesInput.value = DEFAULTS.likes;
+          bookmarksInput.value = DEFAULTS.bookmarks;
+          avatarInput.value = '';
+          resetAvatar();
+          updatePreview();
+        });
+
+        // Export
+        function showToast(msg) {
+          toast.textContent = msg;
+          toast.classList.add('show');
+          setTimeout(function() { toast.classList.remove('show'); }, 2000);
+        }
+
+        btnExport.addEventListener('click', function() {
+          document.body.classList.add('exporting');
+          // Compute background for export based on theme
+          const isDark = htmlEl.classList.contains('dark');
+          const bgColor = isDark ? '#000000' : '#ffffff';
+          html2canvas(cardPreview, {
+            backgroundColor: bgColor,
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            width: 600
+          }).then(function(canvas) {
+            document.body.classList.remove('exporting');
+            const dataUrl = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            const name = (nameInput.value || 'post').replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '_');
+            a.download = 'x-post-' + name + '.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('图片已导出');
+          }).catch(function(err) {
+            document.body.classList.remove('exporting');
+            showToast('导出失败，请重试');
+            console.error(err);
+          });
+        });
+
+        updatePreview();
+      })();
+    </script>
+</body>
+</html>
