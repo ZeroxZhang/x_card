@@ -414,14 +414,18 @@ async function exportCard() {
       await elements.cardAvatar.decode();
     }
 
+    // Keep the clone at its layout size; pixelRatio only scales the output canvas.
     const dataUrl = await window.domtoimage.toPng(elements.postCard, {
-      width: width * scale,
-      height: height * scale,
+      width,
+      height,
+      pixelRatio: scale,
       bgcolor: backgroundColor,
       cacheBust: true,
       style: {
-        transform: `scale(${scale})`,
-        transformOrigin: "top left",
+        width: `${width}px`,
+        height: `${height}px`,
+        minHeight: `${height}px`,
+        transform: "none",
         boxShadow: "none",
       },
     });
