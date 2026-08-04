@@ -61,6 +61,7 @@ const elements = {
   exportSize: document.querySelector("#exportSize"),
   postCard: document.querySelector("#postCard"),
   cardScaler: document.querySelector("#cardScaler"),
+  cardResizeHandle: document.querySelector("#cardResizeHandle"),
   previewStage: document.querySelector(".preview-stage"),
   cardAvatar: document.querySelector("#cardAvatar"),
   cardName: document.querySelector("#cardName"),
@@ -89,6 +90,8 @@ const inputBindings = [
 ];
 
 let toastTimer;
+let previewScale = 1;
+let resizeSession = null;
 
 function setFormFromState() {
   inputBindings.forEach(({ key, input }) => {
@@ -171,7 +174,9 @@ function render() {
 
   requestAnimationFrame(() => {
     elements.cardScaler.style.height = `${elements.postCard.offsetHeight}px`;
-    updatePreviewScale();
+    if (!resizeSession) {
+      updatePreviewScale();
+    }
     updateExportSize();
   });
 }
@@ -181,12 +186,12 @@ function updatePreviewScale() {
   const availableHeight = elements.previewStage.clientHeight - 48;
   const cardWidth = elements.postCard.offsetWidth;
   const cardHeight = elements.postCard.offsetHeight;
-  const scale = Math.min(
+  previewScale = Math.min(
     1,
     Math.max(0.2, availableWidth / cardWidth),
     Math.max(0.2, availableHeight / cardHeight),
   );
-  elements.cardScaler.style.transform = `scale(${scale})`;
+  elements.cardScaler.style.transform = `scale(${previewScale})`;
 }
 
 function showToast(message) {
@@ -307,6 +312,77 @@ function normalizeDimensionInput(key, input, min, max) {
   render();
 }
 
+function setCardDimensions(width, height) {
+  state.cardWidth = clamp(Math.round(width), 420, 900);
+  state.cardHeight = clamp(Math.round(height), 240, 1200);
+  elements.cardWidthInput.value = state.cardWidth;
+  elements.cardHeightInput.value = state.cardHeight;
+  render();
+}
+
+function startCardResize(event) {
+  if (event.pointerType === "mouse" && event.button !== 0) {
+    return;
+  }
+
+  resizeSession = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    startWidth: state.cardWidth,
+    startHeight: Math.max(state.cardHeight, elements.postCard.offsetHeight),
+    scale: previewScale,
+  };
+
+  elements.cardResizeHandle.setPointerCapture(event.pointerId);
+  document.body.classList.add("is-resizing-card");
+  event.preventDefault();
+}
+
+function moveCardResize(event) {
+  if (!resizeSession || event.pointerId !== resizeSession.pointerId) {
+    return;
+  }
+
+  const widthDelta = (event.clientX - resizeSession.startX) / resizeSession.scale;
+  const heightDelta = (event.clientY - resizeSession.startY) / resizeSession.scale;
+  setCardDimensions(
+    resizeSession.startWidth + widthDelta,
+    resizeSession.startHeight + heightDelta,
+  );
+}
+
+function endCardResize(event) {
+  if (!resizeSession || event.pointerId !== resizeSession.pointerId) {
+    return;
+  }
+
+  resizeSession = null;
+  document.body.classList.remove("is-resizing-card");
+  render();
+}
+
+function handleResizeKeyboard(event) {
+  const step = event.shiftKey ? 20 : 10;
+  let width = state.cardWidth;
+  let height = state.cardHeight;
+
+  if (event.key === "ArrowLeft") {
+    width -= step;
+  } else if (event.key === "ArrowRight") {
+    width += step;
+  } else if (event.key === "ArrowUp") {
+    height -= step;
+  } else if (event.key === "ArrowDown") {
+    height += step;
+  } else {
+    return;
+  }
+
+  event.preventDefault();
+  setCardDimensions(width, height);
+}
+
 function normalizedFilename() {
   const handle = normalizeHandle(state.handle)
     .toLowerCase()
@@ -406,6 +482,11 @@ elements.cardHeightInput.addEventListener("input", () => {
 elements.cardHeightInput.addEventListener("change", () => {
   normalizeDimensionInput("cardHeight", elements.cardHeightInput, 240, 1200);
 });
+elements.cardResizeHandle.addEventListener("pointerdown", startCardResize);
+elements.cardResizeHandle.addEventListener("pointermove", moveCardResize);
+elements.cardResizeHandle.addEventListener("pointerup", endCardResize);
+elements.cardResizeHandle.addEventListener("pointercancel", endCardResize);
+elements.cardResizeHandle.addEventListener("keydown", handleResizeKeyboard);
 elements.exportButton.addEventListener("click", exportCard);
 elements.scaleSelect.addEventListener("change", updateExportSize);
 
