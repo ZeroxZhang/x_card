@@ -230,6 +230,39 @@ h2 {
   letter-spacing: 0.06em;
 }
 
+.section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.random-button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #55544f;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.random-button:hover {
+  border-color: #aaa9a2;
+  background: #f8f7f2;
+  transform: translateY(-1px);
+}
+
+.random-button:active {
+  transform: translateY(0);
+}
+
+.random-button:focus-visible {
+  outline: 3px solid rgba(29, 155, 240, 0.25);
+  outline-offset: 1px;
+}
+
 .avatar-control {
   display: flex;
   align-items: center;
@@ -468,7 +501,7 @@ h2 {
 
 .preview-stage {
   display: grid;
-  min-height: 540px;
+  height: 540px;
   place-items: center;
   overflow: hidden;
   border: 1px solid rgba(23, 23, 20, 0.11);
@@ -487,6 +520,9 @@ h2 {
   --card-text: #0f1419;
   --card-muted: #536471;
   --card-line: #eff3f4;
+  display: flex;
+  min-height: 320px;
+  flex-direction: column;
   width: 600px;
   padding: 20px;
   border: 1px solid transparent;
@@ -523,18 +559,21 @@ h2 {
 }
 
 .post-account {
+  flex: 1;
   min-width: 0;
   margin: 2px 0 0 11px;
 }
 
 .account-line {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 3px;
 }
 
 .account-line strong {
-  max-width: 390px;
+  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   font-size: 15px;
   line-height: 19px;
@@ -551,7 +590,7 @@ h2 {
 
 .post-account > span {
   display: block;
-  max-width: 400px;
+  max-width: 100%;
   overflow: hidden;
   color: var(--card-muted);
   font-size: 15px;
@@ -573,6 +612,7 @@ h2 {
 }
 
 .post-body {
+  flex: 1;
   margin: 15px 0 17px;
   overflow-wrap: anywhere;
   font-size: 17px;
@@ -714,7 +754,7 @@ h2 {
   }
 
   .preview-stage {
-    min-height: 510px;
+    height: 510px;
   }
 }
 
@@ -735,7 +775,7 @@ h2 {
   }
 
   .preview-stage {
-    min-height: 500px;
+    height: 500px;
   }
 }
 
@@ -761,7 +801,7 @@ h2 {
   }
 
   .preview-stage {
-    min-height: 420px;
+    height: 420px;
     padding: 20px 0;
   }
 

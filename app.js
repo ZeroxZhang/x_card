@@ -25,6 +25,8 @@ const defaultState = Object.freeze({
   reposts: "1,024",
   likes: "8,679",
   views: "42.6万",
+  cardWidth: 600,
+  cardHeight: 320,
   theme: "light",
   border: true,
 });
@@ -48,6 +50,10 @@ const elements = {
   repostsInput: document.querySelector("#repostsInput"),
   likesInput: document.querySelector("#likesInput"),
   viewsInput: document.querySelector("#viewsInput"),
+  cardWidthInput: document.querySelector("#cardWidthInput"),
+  cardHeightInput: document.querySelector("#cardHeightInput"),
+  randomTimeButton: document.querySelector("#randomTimeButton"),
+  randomStatsButton: document.querySelector("#randomStatsButton"),
   borderInput: document.querySelector("#borderInput"),
   resetButton: document.querySelector("#resetButton"),
   exportButton: document.querySelector("#exportButton"),
@@ -92,6 +98,8 @@ function setFormFromState() {
   elements.verifiedInput.checked = state.verified;
   elements.borderInput.checked = state.border;
   elements.avatarThumb.src = state.avatar;
+  elements.cardWidthInput.value = state.cardWidth;
+  elements.cardHeightInput.value = state.cardHeight;
 
   const themeInput = elements.form.querySelector(
     `input[name="theme"][value="${state.theme}"]`,
@@ -106,6 +114,35 @@ function normalizeHandle(handle) {
 function safeText(value, fallback) {
   const normalized = String(value ?? "").trim();
   return normalized || fallback;
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function randomBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+function randomInteger(min, max) {
+  return Math.floor(randomBetween(min, max + 1));
+}
+
+function formatMetric(value) {
+  if (value < 10000) {
+    return value.toLocaleString("zh-CN");
+  }
+
+  const units = value / 10000;
+  const precision = units < 100 ? 1 : 0;
+  return `${units.toFixed(precision).replace(/\.0$/, "")}万`;
+}
+
+function updateExportSize() {
+  const scale = Number(elements.scaleSelect.value);
+  const width = elements.postCard.offsetWidth;
+  const height = elements.postCard.offsetHeight;
+  elements.exportSize.textContent = `${width * scale} × ${height * scale} px`;
 }
 
 function render() {
@@ -128,13 +165,27 @@ function render() {
   elements.postCard.classList.toggle("theme-light", state.theme === "light");
   elements.postCard.classList.toggle("theme-dark", state.theme === "dark");
   elements.postCard.classList.toggle("has-border", state.border);
+  elements.postCard.style.width = `${state.cardWidth}px`;
+  elements.postCard.style.minHeight = `${state.cardHeight}px`;
+  elements.cardScaler.style.width = `${state.cardWidth}px`;
 
-  requestAnimationFrame(updatePreviewScale);
+  requestAnimationFrame(() => {
+    elements.cardScaler.style.height = `${elements.postCard.offsetHeight}px`;
+    updatePreviewScale();
+    updateExportSize();
+  });
 }
 
 function updatePreviewScale() {
   const availableWidth = elements.previewStage.clientWidth - 48;
-  const scale = Math.min(1, Math.max(0.45, availableWidth / 600));
+  const availableHeight = elements.previewStage.clientHeight - 48;
+  const cardWidth = elements.postCard.offsetWidth;
+  const cardHeight = elements.postCard.offsetHeight;
+  const scale = Math.min(
+    1,
+    Math.max(0.2, availableWidth / cardWidth),
+    Math.max(0.2, availableHeight / cardHeight),
+  );
   elements.cardScaler.style.transform = `scale(${scale})`;
 }
 
@@ -186,6 +237,74 @@ function resetState() {
   setFormFromState();
   render();
   showToast("已恢复示例内容");
+}
+
+function randomizePublishTime() {
+  const publishedAt = new Date();
+  publishedAt.setDate(publishedAt.getDate() - randomInteger(1, 365));
+
+  const hour = randomInteger(7, 23);
+  const minute = randomInteger(0, 59);
+  const period = hour >= 12 ? "下午" : "上午";
+  const displayHour = hour % 12 || 12;
+
+  state.time = `${period} ${displayHour}:${String(minute).padStart(2, "0")}`;
+  state.date = `${publishedAt.getFullYear()}年${publishedAt.getMonth() + 1}月${publishedAt.getDate()}日`;
+  elements.timeInput.value = state.time;
+  elements.dateInput.value = state.date;
+  render();
+  showToast("已生成过去一年内的发布时间");
+}
+
+function randomizeStats() {
+  const views = Math.round(
+    Math.exp(randomBetween(Math.log(800), Math.log(2500000))),
+  );
+  const likeRate = views < 10000
+    ? randomBetween(0.035, 0.16)
+    : views < 100000
+      ? randomBetween(0.02, 0.1)
+      : randomBetween(0.008, 0.06);
+  const likes = Math.max(1, Math.round(views * likeRate));
+  const replies = Math.max(0, Math.round(likes * randomBetween(0.02, 0.1)));
+  const reposts = Math.max(
+    replies,
+    Math.round(likes * randomBetween(0.08, 0.3)),
+  );
+
+  state.views = formatMetric(views);
+  state.likes = formatMetric(likes);
+  state.reposts = formatMetric(reposts);
+  state.replies = formatMetric(replies);
+
+  elements.viewsInput.value = state.views;
+  elements.likesInput.value = state.likes;
+  elements.repostsInput.value = state.reposts;
+  elements.repliesInput.value = state.replies;
+  render();
+  showToast("已按浏览量生成合理互动数据");
+}
+
+function handleDimensionInput(key, input, min, max) {
+  const parsedValue = Number(input.value);
+
+  if (!Number.isFinite(parsedValue) || input.value === "") {
+    return;
+  }
+
+  state[key] = clamp(Math.round(parsedValue), min, max);
+  render();
+}
+
+function normalizeDimensionInput(key, input, min, max) {
+  const parsedValue = Number(input.value);
+  state[key] = clamp(
+    Number.isFinite(parsedValue) && input.value !== "" ? Math.round(parsedValue) : state[key],
+    min,
+    max,
+  );
+  input.value = state[key];
+  render();
 }
 
 function normalizedFilename() {
@@ -273,10 +392,22 @@ elements.avatarPicker.addEventListener("click", openAvatarPicker);
 elements.uploadButton.addEventListener("click", openAvatarPicker);
 elements.avatarInput.addEventListener("change", handleAvatarUpload);
 elements.resetButton.addEventListener("click", resetState);
-elements.exportButton.addEventListener("click", exportCard);
-elements.scaleSelect.addEventListener("change", () => {
-  elements.exportSize.textContent = `${600 * Number(elements.scaleSelect.value)} px 宽`;
+elements.randomTimeButton.addEventListener("click", randomizePublishTime);
+elements.randomStatsButton.addEventListener("click", randomizeStats);
+elements.cardWidthInput.addEventListener("input", () => {
+  handleDimensionInput("cardWidth", elements.cardWidthInput, 420, 900);
 });
+elements.cardWidthInput.addEventListener("change", () => {
+  normalizeDimensionInput("cardWidth", elements.cardWidthInput, 420, 900);
+});
+elements.cardHeightInput.addEventListener("input", () => {
+  handleDimensionInput("cardHeight", elements.cardHeightInput, 240, 1200);
+});
+elements.cardHeightInput.addEventListener("change", () => {
+  normalizeDimensionInput("cardHeight", elements.cardHeightInput, 240, 1200);
+});
+elements.exportButton.addEventListener("click", exportCard);
+elements.scaleSelect.addEventListener("change", updateExportSize);
 
 const previewObserver = new ResizeObserver(updatePreviewScale);
 previewObserver.observe(elements.previewStage);

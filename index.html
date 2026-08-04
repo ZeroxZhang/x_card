@@ -89,6 +89,14 @@
 
             <fieldset class="form-section">
               <legend>发布信息</legend>
+              <div class="section-actions" aria-label="随机生成发布信息">
+                <button class="random-button" id="randomTimeButton" type="button">
+                  随机发布时间
+                </button>
+                <button class="random-button" id="randomStatsButton" type="button">
+                  随机互动数据
+                </button>
+              </div>
               <div class="field-grid">
                 <label class="field">
                   <span>发布时间</span>
@@ -121,6 +129,16 @@
 
             <fieldset class="form-section">
               <legend>卡片外观</legend>
+              <div class="field-grid">
+                <label class="field">
+                  <span>卡片宽度（px）</span>
+                  <input id="cardWidthInput" name="cardWidth" type="number" min="420" max="900" step="10">
+                </label>
+                <label class="field">
+                  <span>卡片最小高度（px）</span>
+                  <input id="cardHeightInput" name="cardHeight" type="number" min="240" max="1200" step="10">
+                </label>
+              </div>
               <div class="segmented-control" aria-label="卡片主题">
                 <label>
                   <input type="radio" name="theme" value="light" checked>
@@ -214,7 +232,7 @@
                 <option value="2">高清 · 2×</option>
                 <option value="3">超清 · 3×</option>
               </select>
-              <span id="exportSize">1200 px 宽</span>
+              <span id="exportSize">1200 × 640 px</span>
             </div>
             <button class="button button-primary" id="exportButton" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true">
