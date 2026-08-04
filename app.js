@@ -61,8 +61,10 @@ const elements = {
   exportSize: document.querySelector("#exportSize"),
   postCard: document.querySelector("#postCard"),
   cardScaler: document.querySelector("#cardScaler"),
+  cardFrame: document.querySelector("#cardFrame"),
   cardResizeHandle: document.querySelector("#cardResizeHandle"),
-  previewStage: document.querySelector(".preview-stage"),
+  previewViewport: document.querySelector("#previewViewport"),
+  previewScaleLabel: document.querySelector("#previewScaleLabel"),
   cardAvatar: document.querySelector("#cardAvatar"),
   cardName: document.querySelector("#cardName"),
   cardHandle: document.querySelector("#cardHandle"),
@@ -173,25 +175,36 @@ function render() {
   elements.cardScaler.style.width = `${state.cardWidth}px`;
 
   requestAnimationFrame(() => {
-    elements.cardScaler.style.height = `${elements.postCard.offsetHeight}px`;
     if (!resizeSession) {
       updatePreviewScale();
+    } else {
+      updatePreviewFrame();
     }
     updateExportSize();
   });
 }
 
-function updatePreviewScale() {
-  const availableWidth = elements.previewStage.clientWidth - 48;
-  const availableHeight = elements.previewStage.clientHeight - 48;
+function updatePreviewFrame() {
   const cardWidth = elements.postCard.offsetWidth;
   const cardHeight = elements.postCard.offsetHeight;
-  previewScale = Math.min(
-    1,
-    Math.max(0.2, availableWidth / cardWidth),
-    Math.max(0.2, availableHeight / cardHeight),
-  );
+
+  elements.cardScaler.style.width = `${cardWidth}px`;
+  elements.cardScaler.style.height = `${cardHeight}px`;
   elements.cardScaler.style.transform = `scale(${previewScale})`;
+  elements.cardFrame.style.width = `${cardWidth * previewScale}px`;
+  elements.cardFrame.style.height = `${cardHeight * previewScale}px`;
+  elements.previewScaleLabel.textContent = `${Math.round(previewScale * 100)}% · 可滚动`;
+}
+
+function updatePreviewScale() {
+  const viewportStyle = window.getComputedStyle(elements.previewViewport);
+  const horizontalPadding =
+    parseFloat(viewportStyle.paddingLeft) + parseFloat(viewportStyle.paddingRight);
+  const availableWidth = elements.previewViewport.clientWidth - horizontalPadding;
+  const cardWidth = elements.postCard.offsetWidth;
+
+  previewScale = Math.min(1, Math.max(0.35, availableWidth / cardWidth));
+  updatePreviewFrame();
 }
 
 function showToast(message) {
@@ -330,13 +343,13 @@ function startCardResize(event) {
     startX: event.clientX,
     startY: event.clientY,
     startWidth: state.cardWidth,
-    startHeight: Math.max(state.cardHeight, elements.postCard.offsetHeight),
+    startHeight: state.cardHeight,
     scale: previewScale,
   };
 
+  elements.cardResizeHandle.focus({ preventScroll: true });
   elements.cardResizeHandle.setPointerCapture(event.pointerId);
   document.body.classList.add("is-resizing-card");
-  event.preventDefault();
 }
 
 function moveCardResize(event) {
@@ -495,7 +508,7 @@ elements.exportButton.addEventListener("click", exportCard);
 elements.scaleSelect.addEventListener("change", updateExportSize);
 
 const previewObserver = new ResizeObserver(updatePreviewScale);
-previewObserver.observe(elements.previewStage);
+previewObserver.observe(elements.previewViewport);
 
 setFormFromState();
 render();
