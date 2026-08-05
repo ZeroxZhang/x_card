@@ -18,7 +18,7 @@ const defaultState = Object.freeze({
   name: "林默",
   handle: "linmo_design",
   verified: true,
-  content: "好的设计不是让人注意到设计本身，\n而是让信息以最自然的方式被理解。",
+  content: "好的设计不是让人注意到**设计本身**，\n而是让信息以最自然的方式被理解。",
   time: "上午 10:24",
   date: "2026年7月24日",
   replies: "128",
@@ -43,6 +43,7 @@ const elements = {
   handleInput: document.querySelector("#handleInput"),
   verifiedInput: document.querySelector("#verifiedInput"),
   contentInput: document.querySelector("#contentInput"),
+  boldButton: document.querySelector("#boldButton"),
   characterCount: document.querySelector("#characterCount"),
   timeInput: document.querySelector("#timeInput"),
   dateInput: document.querySelector("#dateInput"),
@@ -121,6 +122,17 @@ function safeText(value, fallback) {
   return normalized || fallback;
 }
 
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function renderFormattedContent(text) {
+  const escaped = escapeHtml(text);
+  return escaped.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
@@ -158,7 +170,8 @@ function render() {
   elements.cardName.textContent = safeText(state.name, "未命名用户");
   elements.cardHandle.textContent = `@${safeText(handle, "username")}`;
   elements.verifiedBadge.hidden = !state.verified;
-  elements.cardContent.textContent = safeText(state.content, "在这里输入正文内容。");
+  const contentText = safeText(state.content, "在这里输入正文内容。");
+  elements.cardContent.innerHTML = renderFormattedContent(contentText);
   elements.cardTime.textContent = safeText(state.time, "上午 10:24");
   elements.cardDate.textContent = safeText(state.date, "2026年7月24日");
   elements.cardViews.textContent = safeText(state.views, "0");
@@ -396,6 +409,45 @@ function handleResizeKeyboard(event) {
   setCardDimensions(width, height);
 }
 
+function wrapBoldSelection() {
+  const textarea = elements.contentInput;
+  const start = textarea.selectionStart;
+  const end = textarea.selectionEnd;
+  const selectedText = textarea.value.substring(start, end);
+  const before = textarea.value.substring(0, start);
+  const after = textarea.value.substring(end);
+
+  let newText;
+  let newStart;
+  let newEnd;
+
+  if (selectedText) {
+    const isAlreadyBold =
+      before.endsWith("**") && after.startsWith("**") &&
+      start >= 2 && end <= textarea.value.length - 2;
+
+    if (isAlreadyBold) {
+      newText = before.slice(0, -2) + selectedText + after.slice(2);
+      newStart = start - 2;
+      newEnd = end - 2;
+    } else {
+      newText = `${before}**${selectedText}**${after}`;
+      newStart = start + 2;
+      newEnd = end + 2;
+    }
+  } else {
+    newText = `${before}**加粗文字**${after}`;
+    newStart = start + 2;
+    newEnd = start + 6;
+  }
+
+  state.content = newText;
+  textarea.value = newText;
+  textarea.focus();
+  textarea.setSelectionRange(newStart, newEnd);
+  render();
+}
+
 function normalizedFilename() {
   const handle = normalizeHandle(state.handle)
     .toLowerCase()
@@ -487,6 +539,13 @@ elements.avatarInput.addEventListener("change", handleAvatarUpload);
 elements.resetButton.addEventListener("click", resetState);
 elements.randomTimeButton.addEventListener("click", randomizePublishTime);
 elements.randomStatsButton.addEventListener("click", randomizeStats);
+elements.boldButton.addEventListener("click", wrapBoldSelection);
+elements.contentInput.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "b") {
+    event.preventDefault();
+    wrapBoldSelection();
+  }
+});
 elements.cardWidthInput.addEventListener("input", () => {
   handleDimensionInput("cardWidth", elements.cardWidthInput, 420, 900);
 });
