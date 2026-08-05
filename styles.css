@@ -399,6 +399,7 @@ h2 {
 
 .field input,
 .field textarea,
+.content-editor,
 .input-prefix,
 .export-options select {
   width: 100%;
@@ -424,8 +425,28 @@ h2 {
   resize: vertical;
 }
 
+.content-editor {
+  min-height: 148px;
+  padding: 13px;
+  line-height: 1.55;
+  overflow-y: auto;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.content-editor:empty::before {
+  content: attr(data-placeholder);
+  color: #a8a7a0;
+  pointer-events: none;
+}
+
+.content-editor strong {
+  font-weight: 800;
+}
+
 .field input:focus,
 .field textarea:focus,
+.content-editor:focus,
 .input-prefix:focus-within,
 .export-options select:focus {
   border-color: #77766f;
@@ -826,6 +847,14 @@ body.is-resizing-card * {
 .action-bookmark,
 .action-share {
   justify-content: center;
+}
+
+.action-likes {
+  color: #f91880;
+}
+
+.action-likes svg {
+  fill: #f91880;
 }
 
 .export-bar {
