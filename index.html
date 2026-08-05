@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="在浏览器中制作并导出 X 风格的内容卡片。">
     <title>Postcard — X 风格卡片生成器</title>
-    <link rel="stylesheet" href="styles.css?v=20260805-5">
+    <link rel="stylesheet" href="styles.css?v=20260805-6">
   </head>
   <body>
     <div class="page-shell">
@@ -156,6 +156,17 @@
                   <input id="cardHeightInput" name="cardHeight" type="number" min="240" max="1200" step="10">
                 </label>
               </div>
+              <div class="field body-padding-control">
+                <div class="range-label">
+                  <label for="bodyRightPaddingInput">正文右侧留白</label>
+                  <label class="range-value">
+                    <input id="bodyRightPaddingNumber" type="number" min="0" max="240" step="4" value="0" aria-label="正文右侧留白像素值">
+                    <span>px</span>
+                  </label>
+                </div>
+                <input id="bodyRightPaddingInput" name="bodyRightPadding" type="range" min="0" max="240" step="4" value="0" aria-label="正文右侧留白">
+                <small>仅缩短正文的可用行宽，不改变卡片、头部和互动区宽度。</small>
+              </div>
               <div class="segmented-control" aria-label="卡片主题">
                 <label>
                   <input type="radio" name="theme" value="light" checked>
@@ -176,8 +187,6 @@
             </fieldset>
           </form>
         </section>
-
-        <div class="panel-resizer" id="panelResizer" role="separator" aria-orientation="vertical" aria-label="调节编辑区宽度" tabindex="0"></div>
 
         <section class="preview-panel" aria-labelledby="previewTitle">
           <div class="section-heading preview-heading">
@@ -286,6 +295,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/dom-to-image-more@3.10.2/dist/dom-to-image-more.min.js"></script>
-    <script src="app.js?v=20260805-5"></script>
+    <script src="app.js?v=20260805-6"></script>
   </body>
 </html>

@@ -17,7 +17,7 @@ const STORAGE_KEY = "x-card-state-v1";
 
 const PERSISTED_KEYS = [
   "avatar", "name", "handle", "verified", "content",
-  "cardWidth", "cardHeight", "theme", "border", "editorWidth",
+  "cardWidth", "cardHeight", "theme", "border", "bodyRightPadding",
 ];
 
 const defaultState = Object.freeze({
@@ -36,7 +36,7 @@ const defaultState = Object.freeze({
   cardHeight: 320,
   theme: "light",
   border: true,
-  editorWidth: null,
+  bodyRightPadding: 0,
 });
 
 const state = { ...defaultState };
@@ -61,6 +61,8 @@ const elements = {
   viewsInput: document.querySelector("#viewsInput"),
   cardWidthInput: document.querySelector("#cardWidthInput"),
   cardHeightInput: document.querySelector("#cardHeightInput"),
+  bodyRightPaddingInput: document.querySelector("#bodyRightPaddingInput"),
+  bodyRightPaddingNumber: document.querySelector("#bodyRightPaddingNumber"),
   randomTimeButton: document.querySelector("#randomTimeButton"),
   randomStatsButton: document.querySelector("#randomStatsButton"),
   borderInput: document.querySelector("#borderInput"),
@@ -85,8 +87,6 @@ const elements = {
   cardReplies: document.querySelector("#cardReplies"),
   cardReposts: document.querySelector("#cardReposts"),
   cardLikes: document.querySelector("#cardLikes"),
-  panelResizer: document.querySelector("#panelResizer"),
-  workspace: document.querySelector(".workspace"),
   toast: document.querySelector("#toast"),
 };
 
@@ -104,7 +104,6 @@ const inputBindings = [
 let toastTimer;
 let previewScale = 1;
 let resizeSession = null;
-let panelResizeSession = null;
 let isUpdatingFromState = false;
 let saveTimer = null;
 
@@ -148,15 +147,6 @@ function clearSavedState() {
   }
 }
 
-function applyEditorWidth(width) {
-  if (width && width >= 320) {
-    state.editorWidth = width;
-    elements.workspace.style.setProperty("--editor-panel-width", `${width}px`);
-  } else {
-    elements.workspace.style.removeProperty("--editor-panel-width");
-  }
-}
-
 function setFormFromState() {
   isUpdatingFromState = true;
   inputBindings.forEach(({ key, input }) => {
@@ -169,6 +159,9 @@ function setFormFromState() {
   elements.avatarThumb.src = state.avatar;
   elements.cardWidthInput.value = state.cardWidth;
   elements.cardHeightInput.value = state.cardHeight;
+  state.bodyRightPadding = clamp(Number(state.bodyRightPadding) || 0, 0, 240);
+  elements.bodyRightPaddingInput.value = state.bodyRightPadding;
+  elements.bodyRightPaddingNumber.value = state.bodyRightPadding;
 
   const themeInput = elements.form.querySelector(
     `input[name="theme"][value="${state.theme}"]`,
@@ -285,6 +278,7 @@ function render() {
   elements.cardReposts.textContent = safeText(state.reposts, "0");
   elements.cardLikes.textContent = safeText(state.likes, "0");
   elements.characterCount.textContent = getEditorTextLength().toLocaleString("zh-CN");
+  elements.cardContent.style.paddingRight = `${state.bodyRightPadding}px`;
 
   elements.postCard.classList.toggle("theme-light", state.theme === "light");
   elements.postCard.classList.toggle("theme-dark", state.theme === "dark");
@@ -373,7 +367,6 @@ function handleAvatarUpload(event) {
 function resetState() {
   Object.assign(state, defaultState);
   clearSavedState();
-  elements.workspace.style.removeProperty("--editor-panel-width");
   setFormFromState();
   render();
   showToast("已恢复示例内容");
@@ -434,6 +427,7 @@ function handleDimensionInput(key, input, min, max) {
 
   state[key] = clamp(Math.round(parsedValue), min, max);
   render();
+  scheduleSave();
 }
 
 function normalizeDimensionInput(key, input, min, max) {
@@ -445,6 +439,7 @@ function normalizeDimensionInput(key, input, min, max) {
   );
   input.value = state[key];
   render();
+  scheduleSave();
 }
 
 function setCardDimensions(width, height) {
@@ -452,6 +447,14 @@ function setCardDimensions(width, height) {
   state.cardHeight = clamp(Math.round(height), 240, 1200);
   elements.cardWidthInput.value = state.cardWidth;
   elements.cardHeightInput.value = state.cardHeight;
+  render();
+  scheduleSave();
+}
+
+function setBodyRightPadding(value) {
+  state.bodyRightPadding = clamp(Math.round(Number(value) || 0), 0, 240);
+  elements.bodyRightPaddingInput.value = state.bodyRightPadding;
+  elements.bodyRightPaddingNumber.value = state.bodyRightPadding;
   render();
   scheduleSave();
 }
@@ -682,6 +685,17 @@ elements.cardHeightInput.addEventListener("input", () => {
 elements.cardHeightInput.addEventListener("change", () => {
   normalizeDimensionInput("cardHeight", elements.cardHeightInput, 240, 1200);
 });
+elements.bodyRightPaddingInput.addEventListener("input", () => {
+  setBodyRightPadding(elements.bodyRightPaddingInput.value);
+});
+elements.bodyRightPaddingNumber.addEventListener("input", () => {
+  if (elements.bodyRightPaddingNumber.value !== "") {
+    setBodyRightPadding(elements.bodyRightPaddingNumber.value);
+  }
+});
+elements.bodyRightPaddingNumber.addEventListener("change", () => {
+  setBodyRightPadding(elements.bodyRightPaddingNumber.value);
+});
 elements.cardResizeHandle.addEventListener("pointerdown", startCardResize);
 elements.cardResizeHandle.addEventListener("pointermove", moveCardResize);
 elements.cardResizeHandle.addEventListener("pointerup", endCardResize);
@@ -690,51 +704,9 @@ elements.cardResizeHandle.addEventListener("keydown", handleResizeKeyboard);
 elements.exportButton.addEventListener("click", exportCard);
 elements.scaleSelect.addEventListener("change", updateExportSize);
 
-function startPanelResize(event) {
-  if (event.pointerType === "mouse" && event.button !== 0) {
-    return;
-  }
-  const editorPanel = elements.panelResizer.previousElementSibling;
-  panelResizeSession = {
-    pointerId: event.pointerId,
-    startX: event.clientX,
-    startWidth: editorPanel ? editorPanel.offsetWidth : 420,
-  };
-  elements.panelResizer.setPointerCapture(event.pointerId);
-  document.body.classList.add("is-resizing-panel");
-}
-
-function movePanelResize(event) {
-  if (!panelResizeSession || event.pointerId !== panelResizeSession.pointerId) {
-    return;
-  }
-  const delta = event.clientX - panelResizeSession.startX;
-  const newWidth = clamp(Math.round(panelResizeSession.startWidth + delta), 320, 640);
-  applyEditorWidth(newWidth);
-  scheduleSave();
-  requestAnimationFrame(() => {
-    updatePreviewScale();
-    updateExportSize();
-  });
-}
-
-function endPanelResize(event) {
-  if (!panelResizeSession || event.pointerId !== panelResizeSession.pointerId) {
-    return;
-  }
-  panelResizeSession = null;
-  document.body.classList.remove("is-resizing-panel");
-}
-
-elements.panelResizer.addEventListener("pointerdown", startPanelResize);
-elements.panelResizer.addEventListener("pointermove", movePanelResize);
-elements.panelResizer.addEventListener("pointerup", endPanelResize);
-elements.panelResizer.addEventListener("pointercancel", endPanelResize);
-
 const previewObserver = new ResizeObserver(updatePreviewScale);
 previewObserver.observe(elements.previewViewport);
 
 loadSavedState();
-applyEditorWidth(state.editorWidth);
 setFormFromState();
 render();
