@@ -13,6 +13,13 @@ const DEFAULT_AVATAR = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
   </svg>
 `)}`;
 
+const STORAGE_KEY = "x-card-state-v1";
+
+const PERSISTED_KEYS = [
+  "avatar", "name", "handle", "verified", "content",
+  "cardWidth", "cardHeight", "theme", "border", "editorWidth",
+];
+
 const defaultState = Object.freeze({
   avatar: DEFAULT_AVATAR,
   name: "至圣Carma",
@@ -29,6 +36,7 @@ const defaultState = Object.freeze({
   cardHeight: 320,
   theme: "light",
   border: true,
+  editorWidth: null,
 });
 
 const state = { ...defaultState };
@@ -77,6 +85,8 @@ const elements = {
   cardReplies: document.querySelector("#cardReplies"),
   cardReposts: document.querySelector("#cardReposts"),
   cardLikes: document.querySelector("#cardLikes"),
+  panelResizer: document.querySelector("#panelResizer"),
+  workspace: document.querySelector(".workspace"),
   toast: document.querySelector("#toast"),
 };
 
@@ -94,7 +104,58 @@ const inputBindings = [
 let toastTimer;
 let previewScale = 1;
 let resizeSession = null;
+let panelResizeSession = null;
 let isUpdatingFromState = false;
+let saveTimer = null;
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== "object") return;
+    PERSISTED_KEYS.forEach((key) => {
+      if (key in saved) {
+        state[key] = saved[key];
+      }
+    });
+  } catch {
+    // ignore corrupted storage
+  }
+}
+
+function scheduleSave() {
+  if (isUpdatingFromState) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      const toSave = {};
+      PERSISTED_KEYS.forEach((key) => {
+        toSave[key] = state[key];
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    } catch {
+      // storage full or disabled
+    }
+  }, 300);
+}
+
+function clearSavedState() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function applyEditorWidth(width) {
+  if (width && width >= 320) {
+    state.editorWidth = width;
+    elements.workspace.style.setProperty("--editor-panel-width", `${width}px`);
+  } else {
+    elements.workspace.style.removeProperty("--editor-panel-width");
+  }
+}
 
 function setFormFromState() {
   isUpdatingFromState = true;
@@ -300,6 +361,7 @@ function handleAvatarUpload(event) {
   reader.addEventListener("load", () => {
     state.avatar = reader.result;
     render();
+    scheduleSave();
     event.target.value = "";
   });
   reader.addEventListener("error", () => {
@@ -310,6 +372,8 @@ function handleAvatarUpload(event) {
 
 function resetState() {
   Object.assign(state, defaultState);
+  clearSavedState();
+  elements.workspace.style.removeProperty("--editor-panel-width");
   setFormFromState();
   render();
   showToast("已恢复示例内容");
@@ -389,6 +453,7 @@ function setCardDimensions(width, height) {
   elements.cardWidthInput.value = state.cardWidth;
   elements.cardHeightInput.value = state.cardHeight;
   render();
+  scheduleSave();
 }
 
 function startCardResize(event) {
@@ -468,6 +533,7 @@ function syncContentFromEditor() {
   elements.characterCount.textContent = getEditorTextLength().toLocaleString("zh-CN");
   elements.cardContent.innerHTML = state.content || "在这里输入正文内容。";
   requestAnimationFrame(updateExportSize);
+  scheduleSave();
 }
 
 function insertBrAtCursor() {
@@ -557,23 +623,29 @@ inputBindings.forEach(({ key, input }) => {
   input.addEventListener("input", () => {
     state[key] = input.value;
     render();
+    if (["name", "handle"].includes(key)) {
+      scheduleSave();
+    }
   });
 });
 
 elements.verifiedInput.addEventListener("change", () => {
   state.verified = elements.verifiedInput.checked;
   render();
+  scheduleSave();
 });
 
 elements.borderInput.addEventListener("change", () => {
   state.border = elements.borderInput.checked;
   render();
+  scheduleSave();
 });
 
 elements.form.querySelectorAll('input[name="theme"]').forEach((input) => {
   input.addEventListener("change", () => {
     state.theme = input.value;
     render();
+    scheduleSave();
   });
 });
 
@@ -618,8 +690,51 @@ elements.cardResizeHandle.addEventListener("keydown", handleResizeKeyboard);
 elements.exportButton.addEventListener("click", exportCard);
 elements.scaleSelect.addEventListener("change", updateExportSize);
 
+function startPanelResize(event) {
+  if (event.pointerType === "mouse" && event.button !== 0) {
+    return;
+  }
+  const editorPanel = elements.panelResizer.previousElementSibling;
+  panelResizeSession = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startWidth: editorPanel ? editorPanel.offsetWidth : 420,
+  };
+  elements.panelResizer.setPointerCapture(event.pointerId);
+  document.body.classList.add("is-resizing-panel");
+}
+
+function movePanelResize(event) {
+  if (!panelResizeSession || event.pointerId !== panelResizeSession.pointerId) {
+    return;
+  }
+  const delta = event.clientX - panelResizeSession.startX;
+  const newWidth = clamp(Math.round(panelResizeSession.startWidth + delta), 320, 640);
+  applyEditorWidth(newWidth);
+  scheduleSave();
+  requestAnimationFrame(() => {
+    updatePreviewScale();
+    updateExportSize();
+  });
+}
+
+function endPanelResize(event) {
+  if (!panelResizeSession || event.pointerId !== panelResizeSession.pointerId) {
+    return;
+  }
+  panelResizeSession = null;
+  document.body.classList.remove("is-resizing-panel");
+}
+
+elements.panelResizer.addEventListener("pointerdown", startPanelResize);
+elements.panelResizer.addEventListener("pointermove", movePanelResize);
+elements.panelResizer.addEventListener("pointerup", endPanelResize);
+elements.panelResizer.addEventListener("pointercancel", endPanelResize);
+
 const previewObserver = new ResizeObserver(updatePreviewScale);
 previewObserver.observe(elements.previewViewport);
 
+loadSavedState();
+applyEditorWidth(state.editorWidth);
 setFormFromState();
 render();

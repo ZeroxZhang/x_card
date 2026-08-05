@@ -161,14 +161,64 @@ button {
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(380px, 0.78fr) minmax(620px, 1.22fr);
-  gap: 44px;
+  grid-template-columns: var(--editor-panel-width) 12px minmax(420px, 1fr);
+  gap: 0;
   padding: 54px 0 72px;
+  --editor-panel-width: minmax(380px, 0.78fr);
 }
 
-.editor-panel,
+.editor-panel {
+  min-width: 0;
+  padding-right: 24px;
+}
+
 .preview-panel {
   min-width: 0;
+  padding-left: 20px;
+}
+
+.panel-resizer {
+  position: relative;
+  width: 12px;
+  cursor: col-resize;
+  background: transparent;
+  z-index: 5;
+  touch-action: none;
+}
+
+.panel-resizer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 100%;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 160ms ease;
+}
+
+.panel-resizer:hover::before,
+.panel-resizer:focus-visible::before {
+  background: rgba(29, 155, 240, 0.35);
+}
+
+.panel-resizer:focus-visible {
+  outline: none;
+}
+
+.panel-resizer:focus-visible::before {
+  background: rgba(29, 155, 240, 0.6);
+}
+
+body.is-resizing-panel {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.is-resizing-panel .panel-resizer::before {
+  background: rgba(29, 155, 240, 0.6);
 }
 
 .section-heading {
@@ -963,9 +1013,18 @@ body.is-resizing-card * {
     gap: 48px;
   }
 
+  .editor-panel {
+    padding-right: 0;
+  }
+
   .preview-panel {
     position: static;
     order: -1;
+    padding-left: 0;
+  }
+
+  .panel-resizer {
+    display: none;
   }
 
   .preview-stage {
