@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="在浏览器中制作并导出 X 风格的内容卡片。">
     <title>Postcard — X 风格卡片生成器</title>
-    <link rel="stylesheet" href="styles.css?v=20260805-6">
+    <link rel="stylesheet" href="styles.css?v=20260805-7">
   </head>
   <body>
     <div class="page-shell">
@@ -211,11 +211,24 @@
                             <path fill="currentColor" d="M20.4 11c0 1.2-1.5 2-1.9 3-.4 1.1.2 2.5-.6 3.3-.8.8-2.2.2-3.3.6-1 .4-1.8 1.9-3 1.9s-2-1.5-3-1.9c-1.1-.4-2.5.2-3.3-.6-.8-.8-.2-2.2-.6-3.3-.4-1-1.9-1.8-1.9-3s1.5-2 1.9-3c.4-1.1-.2-2.5.6-3.3.8-.8 2.2-.2 3.3-.6 1-.4 1.8-1.9 3-1.9s2 1.5 3 1.9c1.1.4 2.5-.2 3.3.6.8.8.2 2.2.6 3.3.4 1 1.9 1.8 1.9 3Z"></path>
                             <path fill="#fff" d="m9.7 14.6-3-3 1.4-1.4 1.6 1.6 4.2-4.2L15.3 9Z"></path>
                           </svg>
+                          <span class="account-handle" id="cardHandle"></span>
+                          <span class="account-separator" aria-hidden="true">·</span>
+                          <span class="account-date" id="cardDate"></span>
                         </div>
-                        <span id="cardHandle"></span>
                       </div>
-                      <div class="x-logo" aria-label="X">
-                        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.2 2H22l-8.3 9.5L23.5 22h-7.7l-6-7.9L2.9 22H-.9l8.9-10.2L-1.4 2h7.9l5.4 7.1L18.2 2Zm-1.3 18h2.1L5.3 3.9H3Z"></path></svg>
+                      <div class="post-header-actions" aria-label="帖子操作">
+                        <span class="header-action x-logo" aria-label="X">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M18.2 2H22l-8.3 9.5L23.5 22h-7.7l-6-7.9L2.9 22H-.9l8.9-10.2L-1.4 2h7.9l5.4 7.1L18.2 2Zm-1.3 18h2.1L5.3 3.9H3Z"></path>
+                          </svg>
+                        </span>
+                        <span class="header-action more-action" aria-label="更多">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="5" cy="12" r="1.8"></circle>
+                            <circle cx="12" cy="12" r="1.8"></circle>
+                            <circle cx="19" cy="12" r="1.8"></circle>
+                          </svg>
+                        </span>
                       </div>
                     </header>
 
@@ -223,8 +236,6 @@
 
                     <div class="post-meta">
                       <span id="cardTime"></span>
-                      <span aria-hidden="true">·</span>
-                      <span id="cardDate"></span>
                     </div>
 
                     <footer class="post-actions" aria-label="互动数据">
@@ -295,6 +306,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/dom-to-image-more@3.10.2/dist/dom-to-image-more.min.js"></script>
-    <script src="app.js?v=20260805-6"></script>
+    <script src="app.js?v=20260805-7"></script>
   </body>
 </html>

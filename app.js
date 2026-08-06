@@ -179,6 +179,12 @@ function safeText(value, fallback) {
   return normalized || fallback;
 }
 
+function formatHeaderDate(value) {
+  const normalized = safeText(value, "2026年7月24日");
+  const chineseDate = normalized.match(/^(?:\d{4}年)?(\d{1,2})月(\d{1,2})日$/);
+  return chineseDate ? `${Number(chineseDate[1])}月${Number(chineseDate[2])}日` : normalized;
+}
+
 function cleanEditorHtml(html) {
   const tmp = document.createElement("div");
   tmp.innerHTML = html;
@@ -272,7 +278,7 @@ function render() {
     : "在这里输入正文内容。";
   elements.cardContent.innerHTML = contentHtml;
   elements.cardTime.textContent = safeText(state.time, "上午 10:24");
-  elements.cardDate.textContent = safeText(state.date, "2026年7月24日");
+  elements.cardDate.textContent = formatHeaderDate(state.date);
   elements.cardViews.textContent = safeText(state.views, "0");
   elements.cardReplies.textContent = safeText(state.replies, "0");
   elements.cardReposts.textContent = safeText(state.reposts, "0");
